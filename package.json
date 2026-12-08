@@ -1,6 +1,6 @@
 {
   "name": "magpie-caih-harness",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Magpie Agent plugin for Caih Harness: adds Caih Harness directly to Magpie's Agents page with Connect/Disconnect control, per-agent model picker, full thinking levels (reasoningEfforts), and corp-sync-safe config sync.",
   "type": "module",
   "main": "./index.mjs",

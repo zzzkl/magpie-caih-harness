@@ -39,15 +39,15 @@ const SAMPLE_CORDIS = `# Your patch layer for this dsh profile
         api: openai-responses
         baseURL: http://127.0.0.1:3425/v1
         models:
-          - id: relay/bigmodel/glm-5.4
-            name: GLM 5.4 · Relay
+          - id: relay/anthropic/claude-opus-5-5
+            name: Claude Opus 5.5 · Relay
     hiddenCatalogProviders:
       - deepseek
 - id: agent-default-model
   name: "@deepseek-ai/dsh-agent-default-model"
   config:
     provider: magpie
-    model: relay/bigmodel/glm-5.4
+    model: relay/anthropic/claude-opus-5-5
     selectedBy: user
 `
 
@@ -86,6 +86,15 @@ const SAMPLE_MODELS = [
     modalities: { input: ["text", "image"] },
     reasoning_levels: ["low", "high", "max"],
   },
+  {
+    id: "relay/anthropic/claude-opus-5-5",
+    magpie_label: "Claude Opus 5.5 · Relay",
+    native_endpoints: ["/v1/chat/completions", "/v1/responses", "/v1/messages"],
+    context_window: 1000000,
+    max_output_tokens: 128000,
+    modalities: { input: ["text", "image"] },
+    reasoning_levels: ["low", "medium", "high", "xhigh", "max"],
+  },
 ]
 
 function makeFixture() {
@@ -108,7 +117,7 @@ test("syncCaihHarness preserves corp-sync, tokenhub, and corporate creds while a
 
     assert.equal(res.ok, true)
     assert.equal(res.changed, true)
-    assert.equal(res.modelCount, 3)
+    assert.equal(res.modelCount, 4)
 
     const patchPath = join(root, "profiles", "desktop", "cordis.patch.yml")
     const rawPatch = readFileSync(patchPath, "utf8")
@@ -126,8 +135,16 @@ test("syncCaihHarness preserves corp-sync, tokenhub, and corporate creds while a
     assert.ok(piRow.config.providers.tokenhub, "tokenhub provider must be preserved")
     assert.deepEqual(piRow.config.hiddenCatalogProviders, ["deepseek"])
     assert.equal(piRow.config.providers.magpie.api, "openai-completions")
+    assert.deepEqual(
+      piRow.config.providers.magpie.models.map((m) => m.id),
+      ["workbuddy/deepseek-v4.1-flash", "relay/bigmodel/glm-5.4"],
+    )
     assert.equal(piRow.config.providers["magpie-responses"].api, "openai-responses")
     assert.equal(piRow.config.providers["magpie-anthropic"].api, "anthropic-messages")
+    assert.deepEqual(
+      piRow.config.providers["magpie-anthropic"].models.map((m) => m.id),
+      ["relay/anthropic/claude-opus-5-5"],
+    )
     assert.deepEqual(piRow.config.providers.magpie.models[0].reasoningEfforts, {
       off: "none",
       low: "low",
@@ -138,7 +155,7 @@ test("syncCaihHarness preserves corp-sync, tokenhub, and corporate creds while a
     // Default model provider updated to match the model's new route
     const defRow = parsedPatch.find((x) => x.id === "agent-default-model")
     assert.equal(defRow.config.provider, "magpie-anthropic")
-    assert.equal(defRow.config.model, "relay/bigmodel/glm-5.4")
+    assert.equal(defRow.config.model, "relay/anthropic/claude-opus-5-5")
 
     // Credentials file updated with 0600 mode and corporate refs preserved
     const credsPath = join(root, ".credentials.yaml")

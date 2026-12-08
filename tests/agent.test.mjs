@@ -52,6 +52,15 @@ test("caih-harness.agent.js exports valid connect-only Magpie agent metadata and
         native_endpoints: ["/v1/chat/completions"],
       },
       {
+        id: "new-caih-token/deepseek/deepseek-v4-1-flash",
+        name: "DeepSeek V4.1 Flash · new-caih-token",
+        context: 1000000,
+        output: 384000,
+        images: true,
+        efforts: ["low", "high", "max"],
+        native_endpoints: ["/v1/chat/completions", "/v1/responses", "/v1/messages"],
+      },
+      {
         id: "codex/gpt-6.2-sol",
         name: "GPT-6.2-Sol · ChatGPT",
         context: 500000,
@@ -75,6 +84,12 @@ test("caih-harness.agent.js exports valid connect-only Magpie agent metadata and
   assert.equal(out.connected, true)
   assert.equal(out.apiKey, "magpie-caih-harness")
   assert.deepEqual(Object.keys(out.providers), ["magpie", "magpie-responses", "magpie-anthropic"])
+  assert.deepEqual(
+    out.providers.magpie.models.map((m) => m.id),
+    ["workbuddy/deepseek-v4.1-flash", "new-caih-token/deepseek/deepseek-v4-1-flash"],
+  )
+  assert.equal(out.modelToRoute["new-caih-token/deepseek/deepseek-v4-1-flash"], "magpie")
+  assert.equal(out.modelToRoute["relay/anthropic/claude-opus-5-5"], "magpie-anthropic")
   assert.deepEqual(out.providers.magpie.models[0].reasoningEfforts, {
     off: "none",
     low: "low",
